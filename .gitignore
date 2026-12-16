@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+pairings/
+*.log
+*.state*
+.env
+*.exe
+build/
+dist/

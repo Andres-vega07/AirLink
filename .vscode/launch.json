@@ -1,0 +1,19 @@
+{
+  "configurations": [
+    {
+      "name": "OpenAirPlay · Iniciar en la bandeja",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/receiver_ui.py",
+      "python": "${env:LOCALAPPDATA}/OpenAirPlay/dev41/.venv/Scripts/python.exe",
+      "pythonArgs": [
+        "-B",
+        "-u"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "version": "0.2.0"
+}
