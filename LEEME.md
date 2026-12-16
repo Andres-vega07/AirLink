@@ -1,5 +1,13 @@
 # OpenAirPlay para Windows · 4.2
 
+[Portada del proyecto](README.md) · [Créditos y participación de IA](CREDITOS.md)
+
+## Entorno probado
+
+Probamos la aplicación en un PC con Windows 11 x64 (compilación 26300) y un iPhone en la misma red local. Con Apple Music observamos ALAC estéreo a 44,1 kHz y 16 bits. Un emisor local de prueba permitió comprobar ALAC a 48 kHz y 24 bits. Queda pendiente confirmar ese formato desde un iPhone.
+
+El equipo tenía Python 3.14 por defecto. Para reproducir la configuración que funcionó usamos CPython 3.13.17 de 64 bits en un entorno virtual. La compatibilidad con 3.14 queda pendiente de verificación. El entorno virtual utiliza la versión del intérprete que lo crea. Consulta los [pasos para preparar otro equipo](README.md#run-from-source).
+
 ## Uso y portabilidad
 
 Para usar el reproductor en otro PC propio con Windows 11 x64 basta con copiar **OpenAirPlay.exe**. Puedes moverlo, cambiarle el nombre o abrirlo desde una USB si Windows permite ejecutar programas allí. Incluye Python, Qt, el receptor y los códecs. El iniciador usa .NET Framework de Windows. Necesita espacio de escritura local y acceso a la red. No se ha probado en otro PC físico.
@@ -59,4 +67,4 @@ El archivo [logo-fuente.png](logo-fuente.png) es un PNG cuadrado con fondo trans
 
 Para diagnosticar problemas consulta `%LOCALAPPDATA%\OpenAirPlay\session.log`. SESSION SDP indica el formato que ofrece el emisor. INPUT y OUTPUT indican la entrada y el PCM entregado al sistema. TRACK registra qué metadatos llegaron. Las pruebas locales cubren ALAC 44,1 kHz y 16 bits y ALAC 48 kHz y 24 bits. La selección del formato depende del emisor. No se fuerza el remuestreo a 48 kHz.
 
-El README.md original describe la base del receptor. Las pruebas de integración test_alac_local.py y test_modes_local.py utilizan puertos temporales de red y la primera emite una señal de volumen bajo.
+El [README original](docs/README-upstream.md) describe la base del receptor. Las pruebas de integración test_alac_local.py y test_modes_local.py utilizan puertos temporales de red y la primera emite una señal de volumen bajo.
