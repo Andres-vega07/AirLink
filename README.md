@@ -5,10 +5,10 @@
   </picture>
 </p>
 
-<h1 align="center">OpenAirPlay GUI</h1>
+<h1 align="center">AirLink</h1>
 
 <p align="center">
-  Stream audio from your iPhone to the speakers or headphones connected to your Windows PC.<br>
+  A wireless audio receiver for Windows, compatible with AirPlay.<br>
   <strong>Windows 11 x64 · v4.3.0 · English and Spanish</strong>
 </p>
 
@@ -28,18 +28,18 @@
 
 <p align="center"><em>Waiting for a connection and viewing audio details. Both screenshots use the sample receiver name Studio PC.</em></p>
 
-OpenAirPlay GUI is an independent Windows adaptation of [openairplay/airplay2-receiver](https://github.com/openairplay/airplay2-receiver). It starts listening in the system tray as soon as you launch it. Choose the music and control playback on your phone.
+AirLink is an independent Windows adaptation of [openairplay/airplay2-receiver](https://github.com/openairplay/airplay2-receiver). It starts listening in the system tray as soon as you launch it. Choose the music and control playback on your phone.
 
 During playback, the panel shows the song title, artist and cover when the sender provides them. The background takes its colors from the artwork. Seven bars respond to the decoded audio. The white wave shown above is the idle animation.
 
 ## Start listening
 
 1. Connect your PC and iPhone to the same trusted local network. Select the speakers or headphones you want to use in Windows.
-2. Run `OpenAirPlay.exe` if you already have a build, or [run from source](#run-from-source). The portable executable includes Python, Qt and the audio libraries.
+2. Run `AirLink.exe` if you already have a build, or [run from source](#run-from-source). The portable executable includes Python, Qt and the audio libraries.
 3. Open the audio output picker in the iPhone Control Center. Select your computer's name and start a song.
 4. Click the headphones in the Windows tray to open the panel. The center dot turns green during playback. Open **…** for audio details. Use the pencil to change the name the phone sees.
 
-**Closing the panel** keeps the receiver running. To stop it, right-click the tray icon and choose **Quit OpenAirPlay**. A second launch opens the existing receiver.
+**Closing the panel** keeps the receiver running. To stop it, right-click the tray icon and choose **Quit AirLink**. A second launch opens the existing receiver.
 
 **Optional startup at sign-in** works through a Windows shortcut. Put the executable in a stable location, press `Win + R`, enter `shell:startup` and place a shortcut there. Each Windows account needs its own shortcut.
 
@@ -84,7 +84,7 @@ Use the [Windows dependency list](requirements-windows-tested.txt) for this GUI.
 
 ### Build the portable executable
 
-Run `.\build-exe.cmd` or press **Ctrl + Shift + B** in VS Code. The build uses the virtual environment and the Windows .NET Framework 4.x C# compiler. The default output is `%LOCALAPPDATA%\OpenAirPlay\build\OpenAirPlay.exe`. The terminal prints the final path.
+Run `.\build-exe.cmd` or press **Ctrl + Shift + B** in VS Code. The build uses the virtual environment and the Windows .NET Framework 4.x C# compiler. The default output is `%LOCALAPPDATA%\OpenAirPlay\build\AirLink.exe`. The terminal prints the final path.
 
 The first launch extracts the runtime into `%LOCALAPPDATA%\OpenAirPlay\runtime`. Later launches reuse it. Settings, pairing data and logs stay in the Windows user profile. Keep these files private when sharing diagnostics.
 
@@ -129,5 +129,5 @@ The Windows project builds on the work of the following contributors. The [origi
 
 **Windows adaptation and AI assistance.** [Andres-vega07](https://github.com/Andres-vega07) directed the interface design, chose the playback behavior and tested successive builds on Windows with an iPhone. OpenAI Codex helped implement and debug the Windows interface, audio timing, recovery and packaging, and helped write tests and documentation. The headphones icon was generated with OpenAI's image generation tool.
 
-**Distribution status.** The upstream revision does not state a single project-wide license. Several files carry their own notices. Review [credits and outstanding permissions](CREDITOS.md) before redistributing source or binaries. AirPlay is a trademark of Apple Inc. This independent project is not affiliated with or endorsed by Apple.
+**Distribution status.** The upstream revision does not state a single project-wide license. Several files carry their own notices. Review [credits and outstanding permissions](CREDITOS.md) before redistributing source or binaries. AirPlay and FairPlay are trademarks of Apple Inc. This independent project is not affiliated with or endorsed by Apple.
 

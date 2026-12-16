@@ -109,7 +109,7 @@ class ReceiverWindow(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OpenAirPlay · v4.3.0")
+        self.setWindowTitle("AirLink · v4.3.0")
         self.tray = None
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -421,7 +421,7 @@ class ReceiverWindow(QWidget):
             self.set_status("busy")
             self.panel.setProperty("hint", self.problem)
             if self.tray and not self.failures:
-                self.tray.showMessage("OpenAirPlay", self.problem)
+                self.tray.showMessage("AirLink", self.problem)
             self.stop()
 
     def stop(self):
@@ -509,7 +509,7 @@ class ReceiverWindow(QWidget):
                                Qt.TransformationMode.SmoothTransformation)
             icon.addPixmap(pix)
         self.tray.setIcon(icon)
-        self.tray.setToolTip("OpenAirPlay · " + TEXT[status])
+        self.tray.setToolTip("AirLink · " + TEXT[status])
 
     def reveal(self):
         if self.closing:

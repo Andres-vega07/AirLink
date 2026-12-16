@@ -104,7 +104,7 @@ def payload_files():
 
 def main():
     if runtime == Path(sys.prefix):
-        raise SystemExit("Usa el entorno virtual del proyecto para compilar OpenAirPlay.")
+        raise SystemExit("Usa el entorno virtual del proyecto para compilar AirLink.")
     entries = list(payload_files())
     names = {name for _, name in entries}
     for path, _ in entries:
@@ -127,7 +127,7 @@ def main():
         build_id = hashlib.file_digest(stream, "sha256").hexdigest()[:20]
     template = (project / "portable-launcher.cs").read_text(encoding="utf-8-sig")
     (build / "Launcher.cs").write_text(template.replace("BUILD_ID", build_id), encoding="utf-8-sig")
-    exe_name = "OpenAirPlay.exe"
+    exe_name = "AirLink.exe"
     csc = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     subprocess.run([
         str(csc), "/nologo", "/target:winexe", "/platform:x64", "/r:System.IO.Compression.dll",

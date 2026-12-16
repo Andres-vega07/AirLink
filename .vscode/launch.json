@@ -1,7 +1,7 @@
 {
   "configurations": [
     {
-      "name": "OpenAirPlay · Iniciar en la bandeja",
+      "name": "AirLink · Iniciar en la bandeja",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/receiver_ui.py",

@@ -7,12 +7,13 @@ using System.Security.AccessControl;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyProduct("OpenAirPlay GUI")]
+[assembly: AssemblyProduct("AirLink")]
+[assembly: AssemblyTitle("AirLink")]
 [assembly: AssemblyVersion("4.3.0.0")]
 [assembly: AssemblyFileVersion("4.3.0.0")]
 [assembly: AssemblyInformationalVersion("4.3.0")]
 
-class OpenAirPlay {
+class AirLink {
     [STAThread]
     static int Main() {
         try {
@@ -57,7 +58,7 @@ class OpenAirPlay {
             Process.Start(launch);
             return 0;
         } catch (Exception e) {
-            MessageBox.Show(e.Message, "OpenAirPlay");
+            MessageBox.Show(e.Message, "AirLink");
             return 1;
         }
     }

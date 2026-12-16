@@ -191,7 +191,7 @@ def setup_global_structs(args, isDebug=False):
         # 'initialVolume': -144.0,
         'keepAliveLowPower': True,
         'keepAliveSendStatsAsBody': True,
-        'manufacturer': 'OpenAirplay',
+        'manufacturer': 'AirLink',
         'model': 'Receiver',
         'name': DEV_NAME,
         'nameIsFactoryDefault': False,
@@ -264,7 +264,7 @@ def setup_global_structs(args, isDebug=False):
         "gid": "5dccfd20-b166-49cc-a593-6abd5f724ddb",
         # isGroupLeader: See gcgl
         # "isGroupLeader": "0",
-        "manufacturer": "OpenAirplay",
+        "manufacturer": "AirLink",
         "model": "Airplay2-Receiver",
         "name": DEV_NAME,
         "protovers": "1.1",

@@ -81,7 +81,7 @@ class TestPlayer(TestCase):
                     self.assertEqual([a.text() for a in w.menu.actions() if not a.isSeparator()],
                                      [labels[k] for k in ("toggle", "detailsTitle", "quit")])
                     w.read_status(b"serving on 127.0.0.1")
-                    tray.return_value.setToolTip.assert_called_with("OpenAirPlay · " + labels["available"])
+                    tray.return_value.setToolTip.assert_called_with("AirLink · " + labels["available"])
                     edit.return_value.exec.return_value = 0
                     w.edit_name()
                     edit.return_value.setOkButtonText.assert_called_with(labels["save"])
