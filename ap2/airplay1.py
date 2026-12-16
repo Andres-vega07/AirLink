@@ -1,3 +1,5 @@
+# Windows adaptation recorded 2026-12-15: corrected challenge payload padding.
+# See LICENSES/LGPL-2.0.txt (version 2 or later).
 # SIFTeam OpenAirPlay
 # Copyright (C) <2012> skaman (SIFTeam)
 #

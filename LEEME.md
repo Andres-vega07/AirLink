@@ -1,6 +1,6 @@
 # AirLink para Windows · 4.3.0
 
-[Portada del proyecto](README.md) · [Créditos y participación de IA](CREDITOS.md)
+[Portada del proyecto](README.md) · [Créditos y participación de IA](CREDITOS.md) · [Licencias](LICENSE.md) · [Política de seguridad](SECURITY.md#informar-de-una-vulnerabilidad)
 
 <p align="center">
   <img src="docs/idle.png" width="43%" alt="Receptor disponible con la onda de espera">
@@ -9,6 +9,12 @@
 </p>
 
 AirLink es un receptor de audio inalámbrico para Windows compatible con AirPlay. AirPlay y FairPlay son marcas de Apple Inc. Este proyecto es independiente de Apple.
+
+## Licencias y seguridad
+
+AirLink aún no tiene una licencia general. Consulta los [avisos por componente](LICENSE.md) y los [permisos pendientes](CREDITOS.md#pendientes-antes-de-publicar) antes de redistribuir el código o el ejecutable.
+
+Usa el receptor en una red privada de confianza. Para comunicar una vulnerabilidad, sigue la [guía de reporte privado](SECURITY.md#informar-de-una-vulnerabilidad). Evita publicar registros o datos de emparejamiento.
 
 ## Idioma de la interfaz
 

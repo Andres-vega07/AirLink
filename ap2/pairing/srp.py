@@ -1,3 +1,5 @@
+# Portions match pyhomekit, Copyright 2017 Henri Dwyer.
+# See LICENSES/pyhomekit-MIT.txt.
 import random
 from hashlib import sha512
 

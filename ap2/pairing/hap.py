@@ -1,3 +1,6 @@
+# The receiver adapts HAPSocket code from HAP-python.
+# Copyright HAP-python Authors. See LICENSES/HAP-python-{LICENSE,AUTHORS}.txt.
+# AirLink added this attribution on 2026-12-16.
 import struct
 import socket
 import threading

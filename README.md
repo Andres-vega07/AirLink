@@ -17,6 +17,8 @@
   <a href="#run-from-source">Development</a> ·
   <a href="#what-we-tested">Test results</a> ·
   <a href="#origins-and-credits">Credits</a> ·
+  <a href="LICENSE.md">License</a> ·
+  <a href="SECURITY.md">Security policy</a> ·
   <a href="LEEME.md">Guía en español</a>
 </p>
 
@@ -122,12 +124,18 @@ The Windows project builds on the work of the following contributors. The [origi
 | Source | Contribution |
 | --- | --- |
 | [OpenAirPlay contributors · 6c343d3](https://github.com/openairplay/airplay2-receiver/tree/6c343d3679ddb561c61566985acaaf587d0a3bd3) | Base Python receiver, service discovery, session handling, pairing and audio transport. |
-| [HAP-python](https://github.com/ikalchev/HAP-python) and [pyhomekit](https://github.com/henridwyer/pyhomekit) | The inherited [HAP](ap2/pairing/hap.py) and [SRP](ap2/pairing/srp.py) modules cite these projects respectively as design references. |
+| [HAP-python](https://github.com/ikalchev/HAP-python) and [pyhomekit](https://github.com/henridwyer/pyhomekit) | The inherited [HAP](ap2/pairing/hap.py) and [SRP](ap2/pairing/srp.py) modules contain portions matching these projects. See the [component notices](LICENSE.md#component-notices). |
 | systemcrash, skaman and SIFTeam | Metadata parsing, FairPlay and legacy AirPlay components. [CREDITOS.md](CREDITOS.md) records the individual file notices and additional credits. |
 | [PyAV](https://github.com/PyAV-Org/PyAV), [python-zeroconf](https://github.com/python-zeroconf/python-zeroconf) and [pycaw](https://github.com/AndreMiras/pycaw) | Runtime libraries for audio decoding, local discovery and Windows audio devices. |
 | [pyatv](https://github.com/postlund/pyatv) | Client-side connection checks during development. The receiver runs independently of this test client. |
 
 **Windows adaptation and AI assistance.** [Andres-vega07](https://github.com/Andres-vega07) directed the interface design, chose the playback behavior and tested successive builds on Windows with an iPhone. OpenAI Codex helped implement and debug the Windows interface, audio timing, recovery and packaging, and helped write tests and documentation. The headphones icon was generated with OpenAI's image generation tool.
 
-**Distribution status.** The upstream revision does not state a single project-wide license. Several files carry their own notices. Review [credits and outstanding permissions](CREDITOS.md) before redistributing source or binaries. AirPlay and FairPlay are trademarks of Apple Inc. This independent project is not affiliated with or endorsed by Apple.
+## License
+
+AirLink has no project-wide license. See [license terms by component](LICENSE.md) and [third-party notices](LICENSES/). The upstream revision does not state a single project-wide license. Several files carry their own notices. Review [credits and outstanding permissions](CREDITOS.md) before redistributing source or binaries. AirPlay and FairPlay are trademarks of Apple Inc. This independent project is not affiliated with or endorsed by Apple.
+
+## Security policy
+
+Read the [security policy](SECURITY.md) to report vulnerabilities privately. Use the receiver on trusted networks. Closing the panel keeps it running.
 
