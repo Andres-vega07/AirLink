@@ -11,6 +11,7 @@ from PySide6.QtCore import QPoint, Qt, QObject, QEvent, QPointF, QSize
 
 from receiver_ui import ReceiverWindow, dismiss_tray_popup, tray_popup, is_overflow_button
 from player_ui import palette
+from language import TEXT, load_translations
 
 
 class TestPlayer(TestCase):
@@ -47,7 +48,7 @@ class TestPlayer(TestCase):
             window = Mock(closing=False, tray_state=None)
             with patch("receiver_ui.QSettings") as settings:
                 settings.return_value.value.return_value = light
-                for status in ("Disponible en AirPlay", "Reproduciendo", "Disponible en AirPlay"):
+                for status in ("available", "playing", "available"):
                     window.panel.property.return_value = status
                     ReceiverWindow.refresh_tray(window)
                     icon = window.tray.setIcon.call_args.args[0]
@@ -60,8 +61,39 @@ class TestPlayer(TestCase):
                         self.assertGreater(cup.alpha(), 175)
                         self.assertEqual(cup.saturation(), 0)
                         self.assertAlmostEqual(cup.red(), 0 if light else 255, delta=4)
-                        self.assertEqual(dot.green() > dot.red(), status == "Reproduciendo")
+                        self.assertEqual(dot.green() > dot.red(), status == "playing")
                         self.assertLess(image.pixelColor(0, 0).alpha(), 5)
+
+    def test_tray_and_rename(self):
+        class Demo(ReceiverWindow):
+            def start_receiver(self):
+                pass
+
+        for code in ("es", "en"):
+            labels = load_translations(code)
+            with (self.subTest(code=code), TemporaryDirectory() as temp,
+                  patch.dict(os.environ, LOCALAPPDATA=temp), patch.dict(TEXT, labels),
+                  patch("receiver_ui.QSystemTrayIcon") as tray,
+                  patch("receiver_ui.QInputDialog") as edit):
+                w = Demo()
+                try:
+                    w.start_in_tray()
+                    self.assertEqual([a.text() for a in w.menu.actions() if not a.isSeparator()],
+                                     [labels[k] for k in ("toggle", "detailsTitle", "quit")])
+                    w.read_status(b"serving on 127.0.0.1")
+                    tray.return_value.setToolTip.assert_called_with("OpenAirPlay · " + labels["available"])
+                    edit.return_value.exec.return_value = 0
+                    w.edit_name()
+                    edit.return_value.setOkButtonText.assert_called_with(labels["save"])
+                    edit.return_value.setCancelButtonText.assert_called_with(labels["cancel"])
+                finally:
+                    w.tray = None
+                    w.close()
+                    for handler in w.diagnostics.handlers[:]:
+                        w.diagnostics.removeHandler(handler)
+                        handler.close()
+                    w.deleteLater()
+                    QTest.qWait(20)
 
     def test_wave(self):
         from PySide6.QtQml import QJSEngine
@@ -93,6 +125,11 @@ class TestPlayer(TestCase):
         self.assertLess(QColor(palette(pic)[0]).saturationF(), .05)
 
     def test_window(self):
+        for lang in ("es", "en"):
+            with self.subTest(language=lang), patch.dict(TEXT, load_translations(lang)):
+                self.check_window()
+
+    def check_window(self):
         # Avoid starting a second receiver and touching the user's settings.
         class Demo(ReceiverWindow):
             def start_receiver(self):
@@ -104,6 +141,7 @@ class TestPlayer(TestCase):
                 w.show()
                 QTest.qWait(250)
                 self.assertTrue(w.panel.property("idle"))
+                self.assertEqual(w.panel.property("statusText"), TEXT["available"])
                 wave = w.panel.findChild(QObject, "idleWave")
                 before = wave.property("seconds")
                 QTest.qWait(160)
@@ -111,6 +149,8 @@ class TestPlayer(TestCase):
                 self.assertEqual(w.player.memory.buf[15], 1)
                 self.assertEqual(w.panel.property("sky").name(), "#4a4a4d")
                 w.read_status(b'PCM_OUTPUT_ACTIVE\tAudio\tALAC\t48000\t2\t24\t48000\t24\t2')
+                self.assertTrue(w.panel.property("playing"))
+                self.assertEqual(w.panel.property("statusText"), TEXT["playing"])
                 self.assertIn('24 bits', w.panel.property('inputText'))
                 paused = wave.property("seconds")
                 QTest.qWait(140)
@@ -137,7 +177,7 @@ class TestPlayer(TestCase):
                                         QPointF(widget.mapToGlobal(point)), Qt.NoButton,
                                         Qt.NoButton, Qt.NoModifier)
                     self.app.sendEvent(widget, event)
-                rows = ["Así aparece", "Cuando esté", "Formato que", "PCM es", "Para cambiar"]
+                rows = [TEXT[k] for k in ("nameHelp","statusHelp","inputHelp","outputHelp","speakerHelp")]
                 for i in (0,1,2,3,4,3,2,1,0):
                     hover(w.player, QPoint(337 if i == 0 else 86, 88+62*i))
                     QTest.qWait(165)
@@ -147,7 +187,7 @@ class TestPlayer(TestCase):
                     QTest.qWait(12)
                 w.panel.setProperty("speaker", "Nuevo parlante")
                 QTest.qWait(165)
-                self.assertTrue(label.property("text").startswith("PCM es"))
+                self.assertTrue(label.property("text").startswith(rows[3]))
                 hover(w.player, QPoint(110, 430))
                 QTest.qWait(160)
                 self.assertEqual(label.property("text"), "")

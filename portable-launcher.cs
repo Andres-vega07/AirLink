@@ -7,6 +7,11 @@ using System.Security.AccessControl;
 using System.Threading;
 using System.Windows.Forms;
 
+[assembly: AssemblyProduct("OpenAirPlay GUI")]
+[assembly: AssemblyVersion("4.3.0.0")]
+[assembly: AssemblyFileVersion("4.3.0.0")]
+[assembly: AssemblyInformationalVersion("4.3.0")]
+
 class OpenAirPlay {
     [STAThread]
     static int Main() {

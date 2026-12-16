@@ -10,8 +10,9 @@ Item {
     signal renameRequested()
     signal dragRequested()
     property string receiverName
-    property string statusText: "Iniciando…"
-    property string hint: "Conectando con la red local…"
+    property string statusKey: "starting"
+    readonly property string statusText: i18n[statusKey]
+    property string hint: i18n.connecting
     property string inputText: "—"
     property string outputText: "—"
     property string speaker: "—"
@@ -25,8 +26,8 @@ Item {
     readonly property color songTone: Qt.darker(baseTone, 1.13)
     property bool panelActive: false
     property bool details: false
-    readonly property bool playing: statusText === "Reproduciendo"
-    readonly property bool idle: statusText === "Disponible en AirPlay"
+    readonly property bool playing: statusKey === "playing"
+    readonly property bool idle: statusKey === "available"
     readonly property int gutter: 22
     Behavior on sky { ColorAnimation { duration: 650; easing.type: Easing.InOutCubic } }
     Behavior on baseTone { ColorAnimation { duration: 700; easing.type: Easing.InOutCubic } }
@@ -107,20 +108,20 @@ Item {
             Label {
                 x: 40; height: parent.height; width: parent.width - x
                 font.weight: Font.DemiBold
-                text: root.details ? "Detalles de audio" : root.receiverName
+                text: root.details ? i18n.detailsTitle : root.receiverName
             }
         }
         Action {
             anchors.right: closeIcon.left; anchors.rightMargin: 3
             anchors.verticalCenter: parent.verticalCenter
             glyph: root.details ? "\uE72B" : "\uE712"
-            description: root.details ? "Volver a la carátula" : "Ver detalles de audio"
+            description: root.details ? i18n.back : i18n.showDetails
             onTriggered: root.details = !root.details
         }
         Action {
             id: closeIcon; x: parent.width - 28
             anchors.verticalCenter: parent.verticalCenter
-            glyph: "\uE711"; description: "Ocultar en la bandeja"
+            glyph: "\uE711"; description: i18n.hide
             onTriggered: root.dismiss()
         }
     }
@@ -243,7 +244,7 @@ Item {
                 height: 29
                 TrackLabel {
                     id: title
-                    text: root.songTitle || (root.playing ? "Audio de AirPlay" : root.statusText)
+                    text: root.songTitle || (root.playing ? i18n.audioTitle : root.statusText)
                     font.pixelSize: 21; font.weight: Font.DemiBold
                     height: parent.height
                     onTextChanged: { scroll.stop(); x = 0; if (scroll.needed) scroll.restart() }
@@ -262,8 +263,8 @@ Item {
             }
             TrackLabel {
                 y: 31; height: 23; width: marquee.width
-                text: root.artist || (root.playing ? "Reproduciendo desde AirPlay" :
-                      root.idle ? "Elige este PC en tu iPhone" : root.hint)
+                text: root.artist || (root.playing ? i18n.audioArtist :
+                      root.idle ? i18n.choosePC : root.hint)
                 color: "#c4ffffff"; font.pixelSize: 16
             }
             // Fade the edge of a long song title as it travels under the meter.
@@ -307,11 +308,11 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 200 } }
         readonly property int rowHeight: 62
         readonly property var fields: [
-            ["Nombre en AirPlay", root.receiverName, "Así aparece tu PC en el iPhone. El lápiz cambia solo el nombre de AirPlay."],
-            ["Estado", root.statusText, "Cuando esté disponible, elige este PC en la salida de audio del iPhone."],
-            ["Entrada AirPlay", root.inputText, "Formato que envía el iPhone. ALAC comprime sin pérdida y AAC con pérdida."],
-            ["Salida a Windows", root.outputText, "PCM es el audio sin comprimir que la aplicación entrega a Windows. Windows puede ajustar el formato de salida."],
-            ["Parlante en uso", root.speaker, "Para cambiar de parlante, selecciona otra salida de sonido en Windows."]
+            [i18n.receiverLabel, root.receiverName, i18n.nameHelp],
+            [i18n.statusLabel, root.statusText, i18n.statusHelp],
+            [i18n.inputLabel, root.inputText, i18n.inputHelp],
+            [i18n.outputLabel, root.outputText, i18n.outputHelp],
+            [i18n.speakerLabel, root.speaker, i18n.speakerHelp]
         ]
         readonly property int activeRow: root.details && pointer.containsMouse
                                          ? Math.floor(pointer.mouseY / rowHeight) : -1
@@ -335,7 +336,7 @@ Item {
                     Action {
                         visible: field.index === 0
                         x: parent.width-width; y: 10
-                        glyph: "\uE70F"; description: "Editar nombre"
+                        glyph: "\uE70F"; description: i18n.editName
                         onTriggered: root.renameRequested()
                     }
                     Rectangle { width: parent.width; height: 1; color: "#20ffffff"; anchors.bottom: parent.bottom }
@@ -368,7 +369,7 @@ Item {
             anchors.bottom: parent.bottom
             font.pixelSize: 12
             color: "#99ffffff"
-            text: "OpenAirPlay · v4.2"
+            text: appTitle
             visible: help.height < 62
         }
     }

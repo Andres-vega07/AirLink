@@ -10,6 +10,7 @@ from ctypes import wintypes
 import threading
 from PySide6.QtCore import QObject, Signal, Qt
 
+from language import TEXT
 from ap2.connections.spectrum import open_meter
 
 EVENT = r"Local\OpenAirPlay.Player.4"
@@ -64,7 +65,7 @@ class TrayState:
     """Keep only the latest track and 16 bytes of IPC until the first opening."""
     def __init__(self, notice, name):
         self.notice = notice
-        self.values = dict(receiverName=name, statusText="Iniciando…", hint="Conectando con la red local…",
+        self.values = dict(receiverName=name, statusKey="starting", hint=TEXT["connecting"],
                            inputText="—", outputText="—", speaker="—", songTitle="", artist="")
         self.current = ""
         try:
@@ -127,7 +128,7 @@ def generated_runtime(folder, root):
     required = {"ap2", "DLLs", "Lib", "python.exe", "pythonw.exe", "python313.dll",
                 "ap2-receiver.py", "receiver_ui.py", "fp_decrypt.py"}
     allowed = required | {"LICENSE.txt", "python3.dll", "vcruntime140_1.dll", "vcruntime140.dll",
-                          "now_playing.py", "player_ui.py", "app_lifecycle.py", "ui", "__pycache__"}
+                          "now_playing.py", "player_ui.py", "app_lifecycle.py", "language.py", "translations", "ui", "__pycache__"}
     return required <= {p.name for p in folder.iterdir()} <= allowed
 
 

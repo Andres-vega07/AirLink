@@ -1,6 +1,20 @@
-# OpenAirPlay para Windows · 4.2
+# OpenAirPlay para Windows · 4.3.0
 
 [Portada del proyecto](README.md) · [Créditos y participación de IA](CREDITOS.md)
+
+<p align="center">
+  <img src="docs/idle.png" width="43%" alt="Receptor disponible con la onda de espera">
+  &nbsp;&nbsp;
+  <img src="docs/details.png" width="43%" alt="Detalles de audio antes de conectar el iPhone">
+</p>
+
+## Idioma de la interfaz
+
+Al arrancar, la aplicación usa el idioma de visualización de Windows. Las variantes de español cargan [es.json](translations/es.json). El inglés y los idiomas sin traducción usan [en.json](translations/en.json). Para volver a detectar el idioma, elige **Salir de OpenAirPlay** en la bandeja y abre la aplicación de nuevo.
+
+Para personalizar un mensaje, cambia solo su valor en el JSON. Conserva el nombre de la clave y los marcadores como `{name}`. Por ejemplo, puedes cambiar el valor de `playing` de «Reproduciendo» a «Sonando». Reinicia el programa desde el código para probarlo o vuelve a compilar para incorporarlo al ejecutable.
+
+[language.py](language.py) busca el archivo por código de idioma. Para añadir portugués, por ejemplo, copia el JSON inglés a `translations/pt.json`, cambia `code` a `pt`, indica el nombre en `language` y traduce los valores de `translations`. El inglés sirve de respaldo cuando falta una traducción.
 
 ## Entorno probado
 
@@ -16,7 +30,7 @@ Antes de publicar el código o el ejecutable, revisa los [créditos y permisos p
 
 El primer inicio extrae el entorno a `%LOCALAPPDATA%\OpenAirPlay\runtime`. Los siguientes reutilizan esa carpeta. El archivo es autónomo, aunque guarda en el perfil local sus ajustes, emparejamientos y registros. No copies la carpeta de emparejamientos entre equipos. En un PC diferente el nombre inicial será el de ese PC.
 
-En este equipo el acceso directo de Inicio apunta a `%LOCALAPPDATA%\Programs\OpenAirPlay\OpenAirPlay.exe`. La copia del escritorio se puede trasladar. Para desactivar el arranque usa Administrador de tareas → Aplicaciones de inicio → OpenAirPlay. El inicio automático es por usuario y no viaja con la copia portátil.
+En el equipo de desarrollo el acceso directo de Inicio apunta a `%LOCALAPPDATA%\Programs\OpenAirPlay\OpenAirPlay.exe`. La copia del escritorio se puede trasladar. Para desactivar el arranque usa Administrador de tareas → Aplicaciones de inicio → OpenAirPlay. El inicio automático es por usuario y no viaja con la copia portátil.
 
 1. Pulsa los audífonos con la señal Wi-Fi en la bandeja. Durante la reproducción, el punto central se vuelve verde. La X oculta el panel y la música continúa. Con el botón derecho puedes salir de la aplicación.
 2. Con el PC y el iPhone en la misma red local de confianza selecciona el nombre del PC como destino AirPlay. El receptor utiliza mDNS y el puerto 7000.
@@ -26,13 +40,13 @@ En este equipo el acceso directo de Inicio apunta a `%LOCALAPPDATA%\Programs\Ope
 
 | Archivo y líneas | Cambio |
 | --- | --- |
-| portable-launcher.cs 17–21 y app_lifecycle.py 18–60 | Un evento de Windows permite que una segunda apertura muestre el panel existente sin iniciar otro receptor. |
+| portable-launcher.cs 22–26 y app_lifecycle.py 18–60 | Un evento de Windows permite que una segunda apertura muestre el panel existente sin iniciar otro receptor. |
 | app_lifecycle.py 63–117 y receiver_ui.py 162–175 | Mientras la ventana nunca se haya mostrado, conserva solo el estado de la canción. Carga Qt Quick y la carátula al abrir el panel por primera vez. |
 | ap2/connections/audio.py 424 y 456 | PyAudio y PyAV se importan en el proceso que reproduce. Los otros procesos evitan cargar esas bibliotecas. |
 | receiver_ui.py 198–238, 405 y 452 | Tolera una pérdida breve de red, reinicia al cambiar la ruta o al despertar y espacia los reintentos hasta 30 segundos. Consulta el parlante durante la sesión. |
 | build_portable.py 21–51 y 73–91 | Selecciona los componentes de Qt y Python usados por el reproductor. Omite herramientas de desarrollo y módulos ajenos al reproductor. |
 | app_lifecycle.py 121–175 | Tras el arranque se comprueban las carpetas generadas de la caché. Se conservan la actual, la anterior y los procesos aún activos. No se tocan las copias del escritorio ni los emparejamientos. |
-| crear-iconos.ps1, build_portable.py 131 y receiver_ui.py 483–507 | El icono de audífonos usa diez tamaños en el ejecutable. La bandeja adapta el símbolo al tema de Windows y colorea el punto de la señal cuando el receptor reproduce audio. |
+| crear-iconos.ps1, build_portable.py 135 y receiver_ui.py 488–512 | El icono de audífonos usa diez tamaños en el ejecutable. La bandeja adapta el símbolo al tema de Windows y colorea el punto de la señal cuando el receptor reproduce audio. |
 | ui/Main.qml 29–31, 81–85 y 148–167 | Fondo más oscuro abajo y transiciones de color, carátula, título y artista. |
 | player_ui.py 31 y 165 | Muestreo del tono dominante y validación de la imagen recibida. |
 | ui/Main.qml 280, 301 y 360 | Siete barras de audio real, detalles y desvanecido de ayudas de 100 ms. |
@@ -56,7 +70,7 @@ El entorno de desarrollo local está en `%LOCALAPPDATA%\OpenAirPlay\dev41\.venv`
 
 ~~~powershell
 $py = "$env:LOCALAPPDATA\OpenAirPlay\dev41\.venv\Scripts\python.exe"
-& $py -B -m unittest test_lifecycle test_player_ui test_recovery test_now_playing test_spectrum test_clock_v32 test_playback_v3
+& $py -B -m unittest test_language test_lifecycle test_player_ui test_recovery test_now_playing test_spectrum test_clock_v32 test_playback_v3
 & $py -B test_depth_v33.py
 .\build-exe.cmd
 ~~~

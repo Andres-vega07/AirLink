@@ -9,7 +9,7 @@
 
 <p align="center">
   Stream audio from your iPhone to the speakers or headphones connected to your Windows PC.<br>
-  <strong>Windows 11 x64 · v4.2.0 · Spanish interface</strong>
+  <strong>Windows 11 x64 · v4.3.0 · English and Spanish</strong>
 </p>
 
 <p align="center">
@@ -21,9 +21,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/idle.png" width="43%" alt="The idle receiver with a white wave and the status Disponible en AirPlay">
+  <img src="docs/idle-en.png" width="43%" alt="The idle receiver with a white wave and the status Available on AirPlay">
   &nbsp;&nbsp;
-  <img src="docs/details.png" width="43%" alt="Audio details before a device connects, with the input, output and speaker fields empty">
+  <img src="docs/details-en.png" width="43%" alt="Audio details before a device connects, with the input, output and speaker fields empty">
 </p>
 
 <p align="center"><em>Waiting for a connection and viewing audio details. Both screenshots use the sample receiver name Studio PC.</em></p>
@@ -39,11 +39,19 @@ During playback, the panel shows the song title, artist and cover when the sende
 3. Open the audio output picker in the iPhone Control Center. Select your computer's name and start a song.
 4. Click the headphones in the Windows tray to open the panel. The center dot turns green during playback. Open **…** for audio details. Use the pencil to change the name the phone sees.
 
-**Closing the panel** keeps the receiver running. To stop it, right-click the tray icon and choose **Salir de OpenAirPlay**. A second launch opens the existing receiver.
+**Closing the panel** keeps the receiver running. To stop it, right-click the tray icon and choose **Quit OpenAirPlay**. A second launch opens the existing receiver.
 
 **Optional startup at sign-in** works through a Windows shortcut. Put the executable in a stable location, press `Win + R`, enter `shell:startup` and place a shortcut there. Each Windows account needs its own shortcut.
 
+## Interface language
+
+At launch, the app reads the Windows display language. Spanish variants use [es.json](translations/es.json). English and unsupported languages use [en.json](translations/en.json). Changing the Windows display language takes effect the next time the receiver starts. Quit from the tray first, since closing the panel leaves the process running.
+
+To change a label, edit its JSON value and keep the key and any `{name}` placeholder intact. Run from source again or rebuild the portable executable. The [language loader](language.py) accepts additional language files such as `pt.json` with a matching `code` of `pt`. Missing localized entries fall back to English.
+
 ## What we tested
+
+The audio results below come from the Windows 4.2 tests. Version 4.3.0 keeps the same audio engine and adds automatic language selection. Both UI languages were tested with simulated Windows language settings.
 
 | Test | Result |
 | --- | --- |
@@ -53,7 +61,7 @@ During playback, the panel shows the song title, artist and cover when the sende
 | Offline sample check | [4,096 stereo frames](test_depth_v33.py) decoded and packed correctly at 24 bits. The 16-bit fallback also passed. |
 | Recovery and interface | Tested tray behavior, metadata, the audio meter, clock correction and recovery from simulated network, resume and worker failures. |
 
-**The iPhone test did not establish 48 kHz / 24-bit ALAC over AirPlay.** A track's quality label describes the source. In **Detalles de audio**, *Entrada AirPlay* shows the stream the sender negotiated. *Salida a Windows* shows the PCM the app delivers to Windows. Windows or the output device can process it further.
+**The iPhone test did not establish 48 kHz / 24-bit ALAC over AirPlay.** A track's quality label describes the source. In **Audio details**, *AirPlay input* shows the stream the sender negotiated. *Windows output* shows the PCM the app delivers to Windows. Windows or the output device can process it further.
 
 The GUI focuses on real-time audio. It does not mirror the screen, force the sender's codec or provide playback controls. Testing covered one physical Windows PC. Other computers, audio drivers, senders and multi-room setups remain unverified.
 
@@ -85,7 +93,7 @@ The first launch extracts the runtime into `%LOCALAPPDATA%\OpenAirPlay\runtime`.
 From the repository root, using the same PowerShell session as above, run the following commands.
 
 ```powershell
-& $py -B -m unittest test_lifecycle test_player_ui test_recovery test_now_playing test_spectrum test_clock_v32 test_playback_v3
+& $py -B -m unittest test_language test_lifecycle test_player_ui test_recovery test_now_playing test_spectrum test_clock_v32 test_playback_v3
 & $py -B test_depth_v33.py
 ```
 
@@ -105,7 +113,7 @@ The separate integration scripts [test_alac_local.py](test_alac_local.py) and [t
 
 - **PC missing from the picker** — Check that the two devices can reach each other and that the network allows local mDNS discovery. Guest Wi-Fi can isolate devices.
 - **Receiver cannot start** — Check for another receiver using TCP port 7000 with `Get-NetTCPConnection -LocalPort 7000`. Review `%LOCALAPPDATA%\OpenAirPlay\session.log` for errors.
-- **Connected but silent** — Open **…** and check *Parlante en uso*. Check the Windows output device and volume mixer, then reconnect from the phone.
+- **Connected but silent** — Open **…** and check *Active speaker*. Check the Windows output device and volume mixer, then reconnect from the phone.
 
 ## Origins and credits
 

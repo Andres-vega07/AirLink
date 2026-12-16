@@ -13,7 +13,7 @@ build = Path(os.environ.get("OPENAIRPLAY_BUILD_DIR") or project.parent / "portab
 
 # Only package the application, never the whole checkout (pairings, logs, tests).
 scripts = ("ap2-receiver.py", "receiver_ui.py", "player_ui.py", "app_lifecycle.py",
-           "now_playing.py", "fp_decrypt.py")
+           "now_playing.py", "fp_decrypt.py", "language.py")
 ui_types = {".qml", ".js", ".mjs", ".svg", ".png", ".jpg", ".jpeg", ".webp",
             ".ico", ".ttf", ".otf", ".qsb", ".rcc"}
 # PySide imports QtOpenGL and QtNetwork from the QtQuick bindings. Keep those
@@ -91,6 +91,9 @@ def payload_files():
         yield path, "Lib/site-packages/" + rel.as_posix()
     for name in scripts:
         yield project / name, name
+    for catalog in sorted((project / "translations").glob("*.json")):
+        if catalog.stem.isalpha() and len(catalog.stem) in (2, 3):
+            yield catalog, "translations/" + catalog.name
     for folder, types in (("ap2", {".py"}), ("ui", ui_types)):
         for path in files(project / folder):
             if path.name.startswith("test_"):
@@ -110,7 +113,8 @@ def main():
     for name in qt_files:
         if "Lib/site-packages/PySide6/" + name not in names:
             raise SystemExit(f"Falta un componente de PySide6: {name}")
-    for asset in ("ui/Wave.js", "ui/Main.qml", "ui/OpenAirPlay.ico", "ui/logo-white.png", "ui/logo-black.png"):
+    for asset in ("translations/en.json", "translations/es.json",
+                  "ui/Wave.js", "ui/Main.qml", "ui/OpenAirPlay.ico", "ui/logo-white.png", "ui/logo-black.png"):
         if asset not in names:
             raise SystemExit(f"Falta el recurso {asset}")
 

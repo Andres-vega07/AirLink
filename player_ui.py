@@ -7,6 +7,7 @@ from PySide6.QtGui import QImage, QImageReader, QColor, QPainter, QPainterPath
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtQuickWidgets import QQuickWidget
 
+from language import TEXT
 from ap2.connections.spectrum import open_meter, read_meter
 
 SIDE = 664  # 332 logical pixels at up to 200% display scaling.
@@ -82,6 +83,8 @@ class Player(QQuickWidget):
         self.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         self.art = Artwork()
         self.engine().addImageProvider("album", self.art)
+        self.rootContext().setContextProperty("i18n", TEXT)
+        self.rootContext().setContextProperty("appTitle", window.windowTitle())
         self.setSource(QUrl.fromLocalFile(str(Path(__file__).with_name("ui") / "Main.qml")))
         self.panel = self.rootObject()
         if self.panel is None:

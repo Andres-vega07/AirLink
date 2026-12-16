@@ -28,7 +28,7 @@ def wait(predicate):
 try:
     from PySide6.QtWidgets import QComboBox
     assert not w.findChildren(QComboBox)
-    wait(lambda: w.panel.property("statusText")=='Disponible en AirPlay')
+    wait(lambda: w.panel.property("statusKey")=="available")
     typ='_airplay._tcp.local.'
     info=z.get_service_info(typ,w.name+'.'+typ,timeout=3000)
     assert info and info.port==17001
@@ -49,7 +49,7 @@ try:
         assert formats['audioStream'] & (1<<21) and formats['audioStream'] & (1<<18)
         print('PASS realtime format announcement',formats)
     w.read_status('PCM_OUTPUT_ACTIVE\tAltavoces (Synido LiveMix)\tALAC\t44100\t2\t16\t44100\t16\t2'.encode())
-    assert '44,1 kHz' in w.panel.property("inputText") and 'PCM' in w.panel.property("outputText")
+    assert '44'+TEXT['decimal']+'1 kHz' in w.panel.property("inputText") and 'PCM' in w.panel.property("outputText")
     w.panel.setProperty("receiverName", w.default_name)
     w.panel.setProperty("receiverName", w.name)
     w.read_status(b'AIRPLAY_SESSION_ENDED')

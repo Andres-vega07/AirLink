@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QApplication, QInputDialog, QMessageBox, QVBoxLayout, QWidget, QMenu, QSystemTrayIcon,
 )
 
+from language import TEXT
 from app_lifecycle import Instance, TrayState, clean_cache
 
 
@@ -108,7 +109,7 @@ class ReceiverWindow(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OpenAirPlay · v4.2")
+        self.setWindowTitle("OpenAirPlay · v4.3.0")
         self.tray = None
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -148,9 +149,6 @@ class ReceiverWindow(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         self.player = self.panel = TrayState(self.audio_notice, self.name)
         self.setWindowIcon(QIcon(str(Path(__file__).with_name("ui") / "OpenAirPlay.ico")))
-        self.notice_timer.timeout.connect(self.refresh_tray)
-        self.process_ended.connect(self.refresh_tray)
-        self.output_line.connect(self.update_tray_status)
         self.network = None
         self.last_check = time.monotonic()
         self.health = QTimer(self)
@@ -202,7 +200,7 @@ class ReceiverWindow(QWidget):
         if current is None:
             if self.endpoint is not None:
                 self.panel.setProperty("speaker", "—")
-                self.panel.setProperty("hint", "Esperando una salida de sonido en Windows.")
+                self.panel.setProperty("hint", TEXT["waitingDevice"])
             self.endpoint = None
             return
         if current != self.endpoint:
@@ -236,15 +234,20 @@ class ReceiverWindow(QWidget):
         self.check_output()
 
     def edit_name(self):
-        value, ok = QInputDialog.getText(
-            self, "Nombre en AirPlay",
-            "Nombre que verá el iPhone. Deja el campo vacío para usar el nombre del PC."
-            "\nGuardar un cambio reinicia la conexión.", text=self.name)
-        if not ok:
+        dialog = QInputDialog(self)
+        dialog.setWindowTitle(TEXT["receiverLabel"])
+        dialog.setLabelText(TEXT["editPrompt"])
+        dialog.setTextValue(self.name)
+        dialog.setOkButtonText(TEXT["save"])
+        dialog.setCancelButtonText(TEXT["cancel"])
+        if not dialog.exec():
             return
-        name = value.strip() or self.default_name
+        name = dialog.textValue().strip() or self.default_name
         if len(name.encode("utf-8")) > 63 or "." in name or not name.isprintable():
-            QMessageBox.warning(self, "Nombre en AirPlay", "Usa un nombre más corto, sin puntos ni saltos de línea.")
+            message = QMessageBox(QMessageBox.Icon.Warning, TEXT["receiverLabel"],
+                                  TEXT["invalidName"], QMessageBox.StandardButton.Ok, self)
+            message.button(QMessageBox.StandardButton.Ok).setText(TEXT["ok"])
+            message.exec()
             return
         if name == self.name:
             return
@@ -259,7 +262,7 @@ class ReceiverWindow(QWidget):
         self.settings.sync()
         self.retry.stop()
         self.problem = ""
-        self.panel.setProperty("hint", "Reiniciando el receptor. Vuelve a seleccionarlo en el iPhone.")
+        self.panel.setProperty("hint", TEXT["restartHint"])
         if self.process:
             self.stop()
         else:
@@ -273,13 +276,13 @@ class ReceiverWindow(QWidget):
         self.stopping = False
         self.route_missing = False
         if self.settings.value("sessionPIN", False, type=bool):
-            self.panel.setProperty("statusText", "Receptor detenido")
-            self.panel.setProperty("hint", "Hay un PIN activo de una versi\u00f3n anterior. Tiempo real no admite PIN. Para conservar esa protecci\u00f3n, utiliza la v3.4.")
+            self.set_status("stopped")
+            self.panel.setProperty("hint", TEXT["pinHint"])
             return
         route = self.network = self.network_state()
         if not route:
-            self.panel.setProperty("statusText", "Falta una conexión de red")
-            self.panel.setProperty("hint", "El receptor se activará al recuperar la conexión.")
+            self.set_status("offline")
+            self.panel.setProperty("hint", TEXT["offlineHint"])
             self.retry.start(4000)
             return
 
@@ -287,9 +290,9 @@ class ReceiverWindow(QWidget):
         self.started_at = self.last_check = time.monotonic()
         self.panel.setProperty("inputText", "—")
         self.panel.setProperty("outputText", "—")
-        self.panel.setProperty("statusText", "Iniciando…")
-        self.diagnostics.info("MODE lossless v4.2")
-        self.panel.setProperty("hint", "Conectando con la red local.")
+        self.set_status("starting")
+        self.diagnostics.info("MODE lossless v4.3.0")
+        self.panel.setProperty("hint", TEXT["connecting"])
         args = ["--managed", "-m=" + self.name, "-n", route[1]]
         engine = sys.executable
         if not getattr(sys, "frozen", False):
@@ -307,7 +310,8 @@ class ReceiverWindow(QWidget):
                 stderr=subprocess.STDOUT, env=env, creationflags=subprocess.CREATE_NO_WINDOW,
             )
         except OSError as error:
-            self.problem = str(error)
+            self.diagnostics.warning("Receiver launch failed: %s", error)
+            self.problem = TEXT["launchError"]
             self.finished(1)
             return
         threading.Thread(target=self.watch_engine, args=(self.process,), daemon=True).start()
@@ -350,9 +354,9 @@ class ReceiverWindow(QWidget):
 
     @staticmethod
     def audio_details(codec, hz, bits, channels):
-        rate = f"{int(hz) / 1000:g}".replace(".", ",")
-        layout = "Estéreo" if channels == "2" else "Mono"
-        depth = f"{bits} bits" if bits != "0" else "bits N/A"
+        rate = f"{int(hz) / 1000:g}".replace(".", TEXT["decimal"])
+        layout = TEXT["stereo"] if channels == "2" else TEXT["mono"]
+        depth = f"{bits} {TEXT['bits']}" if bits != "0" else TEXT["unknownBits"]
         return f"{codec} · {rate} kHz · {depth} · {layout}"
 
     def read_status(self, raw):
@@ -374,22 +378,22 @@ class ReceiverWindow(QWidget):
         elif "AIRPLAY_SESSION_ENDED" in line:
             self.diagnostics.info("END")
         if line.startswith("SESSION AUDIO_FAILED"):
-            self.problem = "Se interrumpió el audio. Vuelve a seleccionar el PC cuando esté disponible."
+            self.problem = TEXT["interrupted"]
             self.stop()
             return
         if "serving on " in line and not self.problem:
             self.listening = True
-            self.panel.setProperty("statusText", "Disponible en AirPlay")
-            self.panel.setProperty("hint", f"Elige «{self.name}» en la salida de audio del iPhone.")
+            self.set_status("available")
+            self.panel.setProperty("hint", TEXT["chooseReceiver"].replace("{name}", self.name))
         if "Negotiated audio format:" in line:
             self.session_active = True
             self.endpoint = self.default_endpoint()
             self.notice_timer.start(300)
             self.panel.setProperty("speaker", "—")
-            self.panel.setProperty("statusText", "Conectado")
-            self.panel.setProperty("inputText", "Esperando audio…")
+            self.set_status("connected")
+            self.panel.setProperty("inputText", TEXT["waitingAudio"])
             self.panel.setProperty("outputText", "—")
-            self.panel.setProperty("hint", "Esperando las primeras muestras de audio.")
+            self.panel.setProperty("hint", TEXT["waitingSamples"])
         if line.startswith("PCM_OUTPUT_ACTIVE\t"):
             fields = line.strip().split("\t")
             if len(fields) != 9:
@@ -398,23 +402,23 @@ class ReceiverWindow(QWidget):
             self.panel.setProperty("inputText", self.audio_details(codec, hz, bits, channels))
             self.panel.setProperty("outputText", self.audio_details("PCM", out_hz, out_bits, out_channels))
             self.panel.setProperty("speaker", speaker)
-            self.panel.setProperty("statusText", "Reproduciendo")
+            self.set_status("playing")
             self.panel.setProperty("hint", "")
             if self.session_active:
                 # Reopening an audio device generates a new marker; no need to poll rapidly.
                 self.notice_timer.start(2000)
             self.diagnostics.info("INPUT %s %s %s %s OUTPUT PCM %s %s %s", codec, hz, bits, channels, out_hz, out_bits, out_channels)
             if bits == "24" and out_bits == "16":
-                self.panel.setProperty("hint", "La entrada es de 24 bits. Windows acept\u00f3 la salida PCM a 16 bits.")
+                self.panel.setProperty("hint", TEXT["fallback16"])
         if "OSError:" in line and ("output" in line.lower() or "999" in line):
-            self.panel.setProperty("hint", "Windows rechazó la salida de audio. Revisa la salida predeterminada de Windows.")
+            self.panel.setProperty("hint", TEXT["outputError"])
         if "AIRPLAY_SESSION_ENDED" in line:
             self.clear_session()
-            self.panel.setProperty("statusText", "Disponible en AirPlay")
-            self.panel.setProperty("hint", f"Elige «{self.name}» en la salida de audio del iPhone.")
+            self.set_status("available")
+            self.panel.setProperty("hint", TEXT["chooseReceiver"].replace("{name}", self.name))
         if not self.listening and ("[WinError 10048]" in line or "[WinError 10013]" in line or "mDNS exception during registration:" in line):
-            self.problem = "Cierra la otra instancia de OpenAirPlay y vuelve a intentarlo."
-            self.panel.setProperty("statusText", "Receptor ocupado")
+            self.problem = TEXT["busyHint"]
+            self.set_status("busy")
             self.panel.setProperty("hint", self.problem)
             if self.tray and not self.failures:
                 self.tray.showMessage("OpenAirPlay", self.problem)
@@ -425,7 +429,7 @@ class ReceiverWindow(QWidget):
             return
         self.stopping = True
         self.notice_timer.stop()
-        self.panel.setProperty("statusText", "Deteniendo…")
+        self.set_status("stopping")
         try:
             self.process.stdin.write(b"stop\n")
             self.process.stdin.flush()
@@ -446,8 +450,8 @@ class ReceiverWindow(QWidget):
         elif self.stopping and not self.problem:
             self.retry.start(250)
         else:
-            self.panel.setProperty("statusText", "Reconectando…")
-            self.panel.setProperty("hint", self.problem or "Reintentando la conexión con la red local.")
+            self.set_status("retrying")
+            self.panel.setProperty("hint", self.problem or TEXT["retryHint"])
             # Repeated port conflicts or an unavailable audio device must not cause a spin.
             delay = min(30000, 1000 * 2**self.failures)
             self.failures = min(5, self.failures + 1)
@@ -464,10 +468,10 @@ class ReceiverWindow(QWidget):
         self.refresh_tray()
         QGuiApplication.styleHints().colorSchemeChanged.connect(self.refresh_tray)
         self.menu = QMenu(self)
-        self.menu.addAction("Mostrar u ocultar", self.toggle_panel)
-        self.menu.addAction("Detalles de audio", self.show_details)
+        self.menu.addAction(TEXT["toggle"], self.toggle_panel)
+        self.menu.addAction(TEXT["detailsTitle"], self.show_details)
         self.menu.addSeparator()
-        self.menu.addAction("Salir de OpenAirPlay", self.quit_receiver)
+        self.menu.addAction(TEXT["quit"], self.quit_receiver)
         self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self.tray_clicked)
         self.slide = QPropertyAnimation(self, b"pos", self)
@@ -476,9 +480,9 @@ class ReceiverWindow(QWidget):
         self.opening = False
         self.tray.show()
 
-    def update_tray_status(self, line):
-        if b"SESSION" in line or b"serving on " in line or b"Negotiated audio" in line:
-            self.refresh_tray()
+    def set_status(self, key):
+        self.panel.setProperty("statusKey", key)
+        self.refresh_tray()
 
     def refresh_tray(self, *_):
         if not self.tray or self.closing:
@@ -487,13 +491,13 @@ class ReceiverWindow(QWidget):
         theme = QSettings(r"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
                           QSettings.Format.NativeFormat)
         light = int(theme.value("SystemUsesLightTheme", 0)) == 1
-        status = self.panel.property("statusText")
+        status = self.panel.property("statusKey")
         if (light, status) == self.tray_state:
             return
         self.tray_state = light, status
         name = "logo-black.png" if light else "logo-white.png"
         glyph = QPixmap(str(Path(__file__).with_name("ui") / name))
-        if status == "Reproduciendo" and not glyph.isNull():
+        if status == "playing" and not glyph.isNull():
             # Sólo el punto Wi-Fi queda en este recuadro del recurso de 512 px.
             # SourceAtop conserva la transparencia y el contorno en cada tamaño.
             with QPainter(glyph) as painter:
@@ -505,7 +509,7 @@ class ReceiverWindow(QWidget):
                                Qt.TransformationMode.SmoothTransformation)
             icon.addPixmap(pix)
         self.tray.setIcon(icon)
-        self.tray.setToolTip("OpenAirPlay · " + status)
+        self.tray.setToolTip("OpenAirPlay · " + TEXT[status])
 
     def reveal(self):
         if self.closing:

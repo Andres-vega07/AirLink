@@ -10,6 +10,7 @@ from receiver_ui import ReceiverWindow
 
 
 class Session:
+    set_status = ReceiverWindow.set_status
     check_health = ReceiverWindow.check_health
     check_output = ReceiverWindow.check_output
     start_receiver = ReceiverWindow.start_receiver
@@ -41,6 +42,7 @@ class Session:
         self.process = Mock()
         self.player = Mock()
         self.tray = Mock()
+        self.refresh_tray = Mock()
         self.retry = Mock()
         self.diagnostics = Mock()
         self.notice_timer = Mock()
@@ -112,7 +114,7 @@ class RecoveryTests(TestCase):
         self.assertFalse(change.exists() or w.audio_notice.exists())
         w.audio_notice.write_bytes(marker)
         w.check_audio_notice()
-        self.assertEqual(w.display["statusText"], "Disponible en AirPlay")
+        self.assertEqual(w.display["statusKey"], "available")
         w.notice_timer.stop.assert_called()
         w.output_line = Mock()
         w.process_ended = Mock()
