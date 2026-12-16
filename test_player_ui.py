@@ -78,6 +78,8 @@ class TestPlayer(TestCase):
                 w = Demo()
                 try:
                     w.start_in_tray()
+                    self.assertEqual(w.windowTitle(), "AirLink \u00b7 v4.3.0")
+                    self.assertEqual(labels["quit"], "Salir de AirLink" if code == "es" else "Quit AirLink")
                     self.assertEqual([a.text() for a in w.menu.actions() if not a.isSeparator()],
                                      [labels[k] for k in ("toggle", "detailsTitle", "quit")])
                     w.read_status(b"serving on 127.0.0.1")

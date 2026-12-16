@@ -86,9 +86,9 @@ Use the [Windows dependency list](requirements-windows-tested.txt) for this GUI.
 
 ### Build the portable executable
 
-Run `.\build-exe.cmd` or press **Ctrl + Shift + B** in VS Code. The build uses the virtual environment and the Windows .NET Framework 4.x C# compiler. The default output is `%LOCALAPPDATA%\OpenAirPlay\build\AirLink.exe`. The terminal prints the final path.
+Run `.\build-exe.cmd` or press **Ctrl + Shift + B** in VS Code. The build uses the virtual environment and the Windows .NET Framework 4.x C# compiler. The default output is `%LOCALAPPDATA%\AirLink\build\AirLink.exe`. The terminal prints the final path.
 
-The first launch extracts the runtime into `%LOCALAPPDATA%\OpenAirPlay\runtime`. Later launches reuse it. Settings, pairing data and logs stay in the Windows user profile. Keep these files private when sharing diagnostics.
+The first launch extracts the runtime into `%LOCALAPPDATA%\AirLink\runtime`. Later launches reuse it. Settings, pairing data and logs stay in the Windows user profile. Keep these files private when sharing diagnostics.
 
 ### Run the checks
 
@@ -114,7 +114,7 @@ The separate integration scripts [test_alac_local.py](test_alac_local.py) and [t
 ## Troubleshooting
 
 - **PC missing from the picker** — Check that the two devices can reach each other and that the network allows local mDNS discovery. Guest Wi-Fi can isolate devices.
-- **Receiver cannot start** — Check for another receiver using TCP port 7000 with `Get-NetTCPConnection -LocalPort 7000`. Review `%LOCALAPPDATA%\OpenAirPlay\session.log` for errors.
+- **Receiver cannot start** — Check for another receiver using TCP port 7000 with `Get-NetTCPConnection -LocalPort 7000`. Review `%LOCALAPPDATA%\AirLink\session.log` for errors.
 - **Connected but silent** — Open **…** and check *Active speaker*. Check the Windows output device and volume mixer, then reconnect from the phone.
 
 ## Origins and credits

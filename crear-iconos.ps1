@@ -58,7 +58,7 @@ public static class IconPack {
                 using(var glyph=Render(logo,512,false,white))
                     glyph.Save(Path.Combine(dir,white?"ui/logo-white.png":"ui/logo-black.png"),ImageFormat.Png);
             int[] sizes={16,20,24,32,40,48,64,96,128,256};
-            using(var output=new BinaryWriter(File.Create(Path.Combine(dir,"ui/OpenAirPlay.ico")))) {
+            using(var output=new BinaryWriter(File.Create(Path.Combine(dir,"ui/AirLink.ico")))) {
                 output.Write((ushort)0);output.Write((ushort)1);output.Write((ushort)sizes.Length);
                 int offset=6+16*sizes.Length;
                 foreach(int n in sizes) {

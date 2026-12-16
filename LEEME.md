@@ -36,9 +36,9 @@ Para usar el reproductor en otro PC propio con Windows 11 x64 basta con copiar *
 
 Antes de publicar el código o el ejecutable, revisa los [créditos y permisos pendientes](CREDITOS.md).
 
-El primer inicio extrae el entorno a `%LOCALAPPDATA%\OpenAirPlay\runtime`. Los siguientes reutilizan esa carpeta. El archivo es autónomo, aunque guarda en el perfil local sus ajustes, emparejamientos y registros. No copies la carpeta de emparejamientos entre equipos. En un PC diferente el nombre inicial será el de ese PC.
+El primer inicio extrae el entorno a `%LOCALAPPDATA%\AirLink\runtime`. Los siguientes reutilizan esa carpeta. El archivo es autónomo, aunque guarda en el perfil local sus ajustes, emparejamientos y registros. No copies la carpeta de emparejamientos entre equipos. En un PC diferente el nombre inicial será el de ese PC.
 
-En el equipo de desarrollo el acceso directo de Inicio apunta a `%LOCALAPPDATA%\Programs\OpenAirPlay\AirLink.exe`. La copia del escritorio se puede trasladar. Para desactivar el arranque usa Administrador de tareas → Aplicaciones de inicio → AirLink. El inicio automático es por usuario y no viaja con la copia portátil.
+En el equipo de desarrollo el acceso directo de Inicio apunta a `%LOCALAPPDATA%\Programs\AirLink\AirLink.exe`. La copia del escritorio se puede trasladar. Para desactivar el arranque usa Administrador de tareas → Aplicaciones de inicio → AirLink. El inicio automático es por usuario y no viaja con la copia portátil.
 
 1. Pulsa los audífonos con la señal Wi-Fi en la bandeja. Durante la reproducción, el punto central se vuelve verde. La X oculta el panel y la música continúa. Con el botón derecho puedes salir de la aplicación.
 2. Con el PC y el iPhone en la misma red local de confianza selecciona el nombre del PC como destino AirPlay. El receptor utiliza mDNS y el puerto 7000.
@@ -74,19 +74,19 @@ Abre esta carpeta en VS Code y guarda los cambios.
 
 El nombre del archivo se define en `exe_name` en [build_portable.py](build_portable.py). Puedes cambiarlo independientemente de la versión. La compilación deja el resultado en la ruta que muestra la terminal y conserva las copias del escritorio y de Inicio.
 
-El entorno de desarrollo local está en `%LOCALAPPDATA%\OpenAirPlay\dev41\.venv`. El nombre dev41 corresponde al entorno compartido por las dos versiones. Ejecuta estas órdenes de PowerShell desde la carpeta del proyecto.
+El entorno de desarrollo local está en `%LOCALAPPDATA%\AirLink\dev41\.venv`. El nombre dev41 corresponde al entorno compartido por las dos versiones. Ejecuta estas órdenes de PowerShell desde la carpeta del proyecto.
 
 ~~~powershell
-$py = "$env:LOCALAPPDATA\OpenAirPlay\dev41\.venv\Scripts\python.exe"
+$py = "$env:LOCALAPPDATA\AirLink\dev41\.venv\Scripts\python.exe"
 & $py -B -m unittest test_language test_lifecycle test_player_ui test_recovery test_now_playing test_spectrum test_clock_v32 test_playback_v3
 & $py -B test_depth_v33.py
 .\build-exe.cmd
 ~~~
 
-El nuevo ejecutable queda en `%LOCALAPPDATA%\OpenAirPlay\build\AirLink.exe`. Si cambias el entorno, revisa el intérprete de .vscode, las dependencias de requirements-windows-tested.txt y la variable OPENAIRPLAY_PYTHON.
+El nuevo ejecutable queda en `%LOCALAPPDATA%\AirLink\build\AirLink.exe`. Si cambias el entorno, revisa el intérprete de .vscode, las dependencias de requirements-windows-tested.txt y la variable AIRLINK_PYTHON.
 
 El archivo [logo-fuente.png](logo-fuente.png) es un PNG cuadrado con fondo transparente. Para regenerar la versión clara, la oscura y el archivo ICO, ejecuta `.\crear-iconos.ps1` en PowerShell 7 antes de compilar. Si cambias de diseño, revisa también la posición del punto en `refresh_tray` de [receiver_ui.py](receiver_ui.py) y la prueba `test_headphone_icon` de [test_player_ui.py](test_player_ui.py). La animación de espera se dibuja por separado.
 
-Para diagnosticar problemas consulta `%LOCALAPPDATA%\OpenAirPlay\session.log`. SESSION SDP indica el formato que ofrece el emisor. INPUT y OUTPUT indican la entrada y el PCM entregado al sistema. TRACK registra qué metadatos llegaron. Las pruebas locales cubren ALAC 44,1 kHz y 16 bits y ALAC 48 kHz y 24 bits. La selección del formato depende del emisor. No se fuerza el remuestreo a 48 kHz.
+Para diagnosticar problemas consulta `%LOCALAPPDATA%\AirLink\session.log`. SESSION SDP indica el formato que ofrece el emisor. INPUT y OUTPUT indican la entrada y el PCM entregado al sistema. TRACK registra qué metadatos llegaron. Las pruebas locales cubren ALAC 44,1 kHz y 16 bits y ALAC 48 kHz y 24 bits. La selección del formato depende del emisor. No se fuerza el remuestreo a 48 kHz.
 
 El [README original](docs/README-upstream.md) describe la base del receptor. Las pruebas de integración test_alac_local.py y test_modes_local.py utilizan puertos temporales de red y la primera emite una señal de volumen bajo.

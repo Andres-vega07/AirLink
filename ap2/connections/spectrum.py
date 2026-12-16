@@ -14,7 +14,7 @@ _FRAME = Struct("<Q7B")
 
 
 def open_meter(notice, create=False):
-    name = "OpenAirPlay-" + Path(notice).name
+    name = "AirLink-" + Path(notice).name
     return SharedMemory(name=name, create=create, size=16 if create else 0)
 
 

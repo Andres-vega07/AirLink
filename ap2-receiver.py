@@ -12,7 +12,7 @@ if __name__ == '__main__':
         from receiver_ui import main
         sys.exit(main())
     if '--managed' in sys.argv or getattr(sys, 'frozen', False):
-        data_dir = os.path.join(os.environ['LOCALAPPDATA'], 'OpenAirPlay')
+        data_dir = os.path.join(os.environ['LOCALAPPDATA'], 'AirLink')
         os.makedirs(os.path.join(data_dir, 'pairings'), exist_ok=True)
         os.chdir(data_dir)
 import random
@@ -80,7 +80,7 @@ Set to 200 to trigger ANNOUNCE (APv1)
 """
 SERVER_VERSION = "366.0"
 REALTIME_ONLY = False
-SESSION_PIN = os.environ.pop("OPENAIRPLAY_SESSION_PIN", "")
+SESSION_PIN = os.environ.pop("AIRLINK_SESSION_PIN", "")
 HTTP_CT_BPLIST = "application/x-apple-binary-plist"
 HTTP_CT_OCTET = "application/octet-stream"
 HTTP_CT_PARAM = "text/parameters"
@@ -1375,7 +1375,7 @@ class AP2Server(socketserver.ThreadingTCPServer):
         self.timing_port = None
         self.enc_layer = False
         self.streams = []
-        self.now_playing = NowPlaying(os.getenv("OPENAIRPLAY_PLAYBACK_NOTICE"))
+        self.now_playing = NowPlaying(os.getenv("AIRLINK_PLAYBACK_NOTICE"))
         self.sessions = []
         log_string = f'{self.__class__.__name__}: {self.serv_addr}:{self.serv_port}'
         level = 'DEBUG' if DEBUG else 'INFO'

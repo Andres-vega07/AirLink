@@ -44,7 +44,7 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(a.fade_out(pcm)[-4:],bytes(4))
 
     def test_tracking(self):
-        logging.getLogger('OpenAirPlay.output').setLevel(logging.WARNING)
+        logging.getLogger('AirLink.output').setLevel(logging.WARNING)
         for rate,offset in [(44100,0.06),(44100,-0.06),(48000,0.18),(48000,-0.18)]:
             c=PlaybackClock(rate)
             tempo=Tempo(rate,2)

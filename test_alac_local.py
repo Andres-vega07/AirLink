@@ -30,7 +30,7 @@ def run(mode):
         assert enc24.extradata[17]==24
     temp=pathlib.Path(tempfile.mkdtemp())
     marker=temp/f'pcm-{temp.name}'
-    proc=subprocess.Popen([sys.executable,'-u','ap2-receiver.py','--managed','--port','17000','-n',route,'-m','AudioTest'+mode],env=dict(os.environ,LOCALAPPDATA=str(temp),OPENAIRPLAY_PLAYBACK_NOTICE=str(marker)),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
+    proc=subprocess.Popen([sys.executable,'-u','ap2-receiver.py','--managed','--port','17000','-n',route,'-m','AudioTest'+mode],env=dict(os.environ,LOCALAPPDATA=str(temp),AIRLINK_PLAYBACK_NOTICE=str(marker)),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW)
     ready=threading.Event()
     def watch():
         for b in proc.stdout:
@@ -181,7 +181,7 @@ def run(mode):
             meter.close()
             meter.unlink()
         proc.stdin.write(b'stop\n');proc.stdin.flush();proc.wait(12)
-        log=temp/'OpenAirPlay'/'playback.log'
+        log=temp/'AirLink'/'playback.log'
         if log.exists():print(log.read_text()[-900:])
         if realtime: assert 'Sync: sender 1200 ms' in log.read_text()
         if mode=='lossless':

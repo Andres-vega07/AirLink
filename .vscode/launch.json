@@ -5,7 +5,7 @@
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/receiver_ui.py",
-      "python": "${env:LOCALAPPDATA}/OpenAirPlay/dev41/.venv/Scripts/python.exe",
+      "python": "${env:LOCALAPPDATA}/AirLink/dev41/.venv/Scripts/python.exe",
       "pythonArgs": [
         "-B",
         "-u"

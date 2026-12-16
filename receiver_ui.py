@@ -115,7 +115,7 @@ class ReceiverWindow(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setFixedSize(376, 486)
         self.process = None
-        self.audio_notice = Path(os.environ["LOCALAPPDATA"], "OpenAirPlay", f"playback-{uuid.uuid4().hex}.state")
+        self.audio_notice = Path(os.environ["LOCALAPPDATA"], "AirLink", f"playback-{uuid.uuid4().hex}.state")
         self.audio_notice.parent.mkdir(parents=True, exist_ok=True)
         self.diagnostics = logging.getLogger("receiver.session")
         self.diagnostics.setLevel(logging.INFO)
@@ -148,7 +148,7 @@ class ReceiverWindow(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         self.player = self.panel = TrayState(self.audio_notice, self.name)
-        self.setWindowIcon(QIcon(str(Path(__file__).with_name("ui") / "OpenAirPlay.ico")))
+        self.setWindowIcon(QIcon(str(Path(__file__).with_name("ui") / "AirLink.ico")))
         self.network = None
         self.last_check = time.monotonic()
         self.health = QTimer(self)
@@ -300,8 +300,8 @@ class ReceiverWindow(QWidget):
             args[:0] = ["-u", str(Path(__file__).with_name("ap2-receiver.py"))]
         env = os.environ.copy()
         env["PYTHONDONTWRITEBYTECODE"] = "1"
-        env.pop("OPENAIRPLAY_SESSION_PIN", None)
-        env["OPENAIRPLAY_PLAYBACK_NOTICE"] = str(self.audio_notice)
+        env.pop("AIRLINK_SESSION_PIN", None)
+        env["AIRLINK_PLAYBACK_NOTICE"] = str(self.audio_notice)
         try:
             self.audio_notice.unlink(missing_ok=True)
             Path(str(self.audio_notice) + ".switch").unlink(missing_ok=True)

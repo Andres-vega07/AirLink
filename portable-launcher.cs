@@ -20,13 +20,13 @@ class AirLink {
             // A running receiver can show its panel without unpacking this copy
             // or starting another Python interpreter. Python handles race cases.
             EventWaitHandle active;
-            if (EventWaitHandle.TryOpenExisting(@"Local\OpenAirPlay.Player.4",
+            if (EventWaitHandle.TryOpenExisting(@"Local\AirLink.Player.4",
                                                EventWaitHandleRights.Modify, out active)) {
                 using (active) {
                     if (active.Set()) return 0;
                 }
             }
-            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenAirPlay", "runtime");
+            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AirLink", "runtime");
             Directory.CreateDirectory(root);
             string app = Path.Combine(root, "BUILD_ID");
             if (!Directory.Exists(app)) {

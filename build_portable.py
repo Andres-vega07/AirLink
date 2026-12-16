@@ -9,7 +9,7 @@ import zipfile
 project = Path(__file__).resolve().parent
 runtime = Path(sys.base_prefix)
 site = Path(sys.prefix) / "Lib/site-packages"
-build = Path(os.environ.get("OPENAIRPLAY_BUILD_DIR") or project.parent / "portable-build").resolve()
+build = Path(os.environ.get("AIRLINK_BUILD_DIR") or project.parent / "portable-build").resolve()
 
 # Only package the application, never the whole checkout (pairings, logs, tests).
 scripts = ("ap2-receiver.py", "receiver_ui.py", "player_ui.py", "app_lifecycle.py",
@@ -114,7 +114,7 @@ def main():
         if "Lib/site-packages/PySide6/" + name not in names:
             raise SystemExit(f"Falta un componente de PySide6: {name}")
     for asset in ("translations/en.json", "translations/es.json",
-                  "ui/Wave.js", "ui/Main.qml", "ui/OpenAirPlay.ico", "ui/logo-white.png", "ui/logo-black.png"):
+                  "ui/Wave.js", "ui/Main.qml", "ui/AirLink.ico", "ui/logo-white.png", "ui/logo-black.png"):
         if asset not in names:
             raise SystemExit(f"Falta el recurso {asset}")
 
@@ -132,7 +132,7 @@ def main():
     subprocess.run([
         str(csc), "/nologo", "/target:winexe", "/platform:x64", "/r:System.IO.Compression.dll",
         "/r:System.IO.Compression.FileSystem.dll", "/r:System.Windows.Forms.dll",
-        "/win32icon:" + str(project / "ui/OpenAirPlay.ico"),
+        "/win32icon:" + str(project / "ui/AirLink.ico"),
         "/resource:app.zip,app.zip", "/out:" + exe_name, "Launcher.cs",
     ], cwd=build, check=True)
     print(build / exe_name)

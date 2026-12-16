@@ -286,7 +286,7 @@ class RTPRealtimeBuffer:
                 now = time.monotonic()
                 if self.start_deadline is None:
                     self.start_deadline = self.deadline(self.pending[self.next_seq].timestamp, now)
-                    logger = logging.getLogger("OpenAirPlay.output")
+                    logger = logging.getLogger("AirLink.output")
                     if self.start_deadline is None:
                         logger.info("Start without valid sync, using prebuffer")
                     else:
@@ -442,7 +442,7 @@ class Audio:
             self.rtp_buffer.output_delay = delay
         self.audio_reported = False
         self.reset_fade()
-        logging.getLogger("OpenAirPlay.output").info("Windows PCM %d Hz, %d bits", self.sample_rate, self.output_bits)
+        logging.getLogger("AirLink.output").info("Windows PCM %d Hz, %d bits", self.sample_rate, self.output_bits)
 
     def reopen_device(self):
         for close in (self.sink.close, self.pa.terminate):
@@ -456,7 +456,7 @@ class Audio:
         import av
         self.packet_type = av.packet.Packet
         self.sample_width = 4 if self.sample_size == 24 else 2
-        self.switch_file = os.environ.get("OPENAIRPLAY_PLAYBACK_NOTICE", "") + ".switch"
+        self.switch_file = os.environ.get("AIRLINK_PLAYBACK_NOTICE", "") + ".switch"
         self.next_device_check = 0
         self.open_device()
         ed = None
@@ -554,9 +554,9 @@ class Audio:
             self.spectrum.submit(audio)
         if not self.audio_reported and any(audio):
             self.audio_reported = True
-            logging.getLogger("OpenAirPlay.output").info("Non-silent PCM written")
+            logging.getLogger("AirLink.output").info("Non-silent PCM written")
             self.audio_screen_logger.info("PCM_OUTPUT_ACTIVE")
-            notice = os.environ.get("OPENAIRPLAY_PLAYBACK_NOTICE")
+            notice = os.environ.get("AIRLINK_PLAYBACK_NOTICE")
             if notice:
                 try:
                     with open(notice + ".tmp", "wb") as handle:
@@ -653,14 +653,14 @@ class Audio:
         # Construct locks in the worker, after Windows multiprocessing spawn.
         self.rtp_buffer = (RTPRealtimeBuffer(self.sample_rate, self.spf)
                            if isinstance(self, AudioRealtime) else BufferedPackets(self.buffer_size))
-        diagnostics = logging.getLogger("OpenAirPlay.output")
+        diagnostics = logging.getLogger("AirLink.output")
         diagnostics.propagate = False
         diagnostics.setLevel(logging.INFO)
         diagnostics.addHandler(logging.FileHandler("playback.log", encoding="utf-8", mode="w"))
         diagnostics.info("Starting audio worker")
         def report_error(args):
             diagnostics.error("Audio worker error", exc_info=(args.exc_type, args.exc_value, args.exc_traceback))
-            if os.environ.get("OPENAIRPLAY_PLAYBACK_NOTICE") and args.thread in (server_thread, player_thread):
+            if os.environ.get("AIRLINK_PLAYBACK_NOTICE") and args.thread in (server_thread, player_thread):
                 os._exit(2)  # Only this failed audio worker. The parent restores availability.
         threading.excepthook = report_error
         # This pipe is between player (read data) and server (write data)
@@ -783,13 +783,13 @@ class AudioRealtime(Audio):
     def play(self, rtspconn, serverconn):
         self.init_audio_sink()
         self.rtp_buffer.output_delay = self.sink.get_output_latency()
-        log = logging.getLogger("OpenAirPlay.output")
+        log = logging.getLogger("AirLink.output")
         log.info("Realtime prebuffer 500 ms (%d packets)", self.rtp_buffer.target)
         clock = PlaybackClock(self.sample_rate)
         tempo = Tempo(self.sample_rate, self.channel_count, self.sample_width)
         failures = 0
         try:
-            notice = os.environ.get("OPENAIRPLAY_PLAYBACK_NOTICE")
+            notice = os.environ.get("AIRLINK_PLAYBACK_NOTICE")
             if notice:
                 feed = SpectrumFeed(notice, self.sample_rate, self.channel_count, self.sample_width)
                 try:

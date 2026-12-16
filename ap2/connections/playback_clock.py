@@ -5,7 +5,7 @@ import time
 
 
 
-log = logging.getLogger("OpenAirPlay.output")
+log = logging.getLogger("AirLink.output")
 
 
 class Tempo:

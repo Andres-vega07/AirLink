@@ -13,7 +13,7 @@ from PySide6.QtCore import QObject, Signal, Qt
 from language import TEXT
 from ap2.connections.spectrum import open_meter
 
-EVENT = r"Local\OpenAirPlay.Player.4"
+EVENT = r"Local\AirLink.Player.4"
 
 
 class Instance(QObject):

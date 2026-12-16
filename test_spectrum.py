@@ -48,7 +48,7 @@ class TestSpectrum(TestCase):
 
     def test_feed_toggle(self):
         data = tone(2000, 44100, 2, 2)
-        notice = Path("OpenAirPlay") / f"playback-{uuid4().hex}.state"
+        notice = Path("AirLink") / f"playback-{uuid4().hex}.state"
         meter = open_meter(notice, create=True)
         self.addCleanup(meter.unlink)
         self.addCleanup(meter.close)

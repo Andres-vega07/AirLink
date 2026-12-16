@@ -17,7 +17,7 @@ Relevant areas include network discovery, pairing, audio and artwork handling, t
 
 ## Running the receiver
 
-Use a trusted private network. Keep Windows Firewall enabled and avoid exposing receiver ports to the internet. Closing the panel leaves the receiver active. Choose **Quit AirLink** in the system tray to stop it. Keep the local settings, logs and pairing data under `%LOCALAPPDATA%\OpenAirPlay` private.
+Use a trusted private network. Keep Windows Firewall enabled and avoid exposing receiver ports to the internet. Closing the panel leaves the receiver active. Choose **Quit AirLink** in the system tray to stop it. Keep the local settings, logs and pairing data under `%LOCALAPPDATA%\AirLink` private.
 
 ## Informar de una vulnerabilidad
 
